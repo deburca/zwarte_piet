@@ -1,0 +1,12 @@
+zwarte_piet.settings:
+  type: theme_settings
+  label: "ZwartePiet settings"
+  mapping:
+    scheme:
+      type: string
+      label: Color scheme
+      constraints:
+        Choice:
+          # @see zwarte_piet_form_system_theme_settings_alter()
+          - light
+          - dark
