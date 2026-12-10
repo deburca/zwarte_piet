@@ -1,6 +1,7 @@
 # The placeholder tokens in `html.html.twig` used to inject head, CSS, and JS
 # placeholders break Prettier's HTML parsing.
 templates/layout/html.html.twig
+templates/navigation/links--language-block.html.twig
 # The setAttribute function is parsed poorly.
 components/video/video.twig
 AGENTS.md
@@ -17,4 +18,4 @@ components/**/*.css
 # We do not care about the lock file's formatting.
 package-lock.json
 # JSON files are indented differently according to Drupal coding standards.
-composer.json
+composer.jsontemplates/navigation/links--language-block.html.twig

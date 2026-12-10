@@ -5,10 +5,7 @@
  * @type {import("prettier").Config}
  */
 const config = {
-  plugins: [
-    require.resolve("@zackad/prettier-plugin-twig"),
-    "prettier-plugin-tailwindcss",
-  ],
+  plugins: [require.resolve("@zackad/prettier-plugin-twig"), "prettier-plugin-tailwindcss"],
   printWidth: 150,
   tailwindStylesheet: "./src/main.css",
   tailwindFunctions: ["html_cva"],

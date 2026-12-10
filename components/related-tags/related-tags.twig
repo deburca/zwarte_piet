@@ -5,7 +5,9 @@
 {% if items %}
   <div>
     {% if tag_label %}
-      <p class="mb-2 text-sm font-semibold text-foreground">{{ tag_label }}</p>
+      <p class="mb-2 text-sm font-semibold text-foreground">
+        {{ tag_label }}
+      </p>
     {% endif %}
     <ul class="flex flex-row flex-wrap gap-2">
       {% for item in items %}

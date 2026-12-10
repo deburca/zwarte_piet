@@ -14,13 +14,17 @@
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.18",
-    "@zackad/prettier-plugin-twig": "^0.16.2",
+    "@zackad/prettier-plugin-twig": "^0.18.0",
     "esbuild": "^0.28.0",
     "prettier": "^3.7.4",
-    "prettier-plugin-tailwindcss": "^0.7.2",
+    "prettier-plugin-tailwindcss": "^0.8.0",
     "tailwindcss": "^4.1.18"
   },
   "dependencies": {
-    "motion": "^12.37.0"
+    "motion": "^15.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@parcel/watcher@2.6.0": true
   }
 }
