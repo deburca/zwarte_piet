@@ -8,20 +8,21 @@ use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Breadcrumb\ChainBreadcrumbBuilderInterface;
 use Drupal\Core\Controller\TitleResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Extension\ThemeExtensionList;
 use Drupal\Core\Extension\ThemeSettingsProvider;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Messenger\MessengerTrait;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\zwarte_piet\RenderCallbacks;
 use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- * Contains hook implementations for ZwartePiet.
+ * Contains hook implementations for Mercury.
  */
 final class ThemeHooks {
 
@@ -81,7 +82,7 @@ final class ThemeHooks {
    * Implements hook_form_FORM_ID_alter().
    */
   #[Hook('form_system_theme_settings_alter')]
-  public function themeSettingsFormAlter(array &$form): void {
+  public function themeSettingsFormAlter(array &$form, FormStateInterface $form_state): void {
     $form['scheme'] = [
       '#type' => 'radios',
       '#title' => t('Color scheme'),
@@ -91,7 +92,7 @@ final class ThemeHooks {
         'dark' => t('Dark'),
       ],
     ];
-    $message = $this->t("See <code>@path</code> to learn how to customize ZwartePiet's fonts, colors, and components.", [
+    $message = $this->t("See <code>@path</code> to learn how to customize Mercury's fonts, colors, and components.", [
       '@path' => $this->themeList->getPath('zwarte_piet') . '/CUSTOMIZING.md',
     ]);
     $this->messenger()->addMessage($message, 'info');
@@ -106,7 +107,7 @@ final class ThemeHooks {
 
     // This prevents image widget templates from rendering preview container
     // HTML to users that do not have permission to access these previews.
-    // @todo revisit in https://drupal.org/node/953034
+    // @todo revisit in https://www.drupal.org/node/953034
     // @todo revisit in https://drupal.org/node/3114318
     if (isset($data['preview']['#access']) && $data['preview']['#access'] === FALSE) {
       unset($data['preview']);
@@ -120,7 +121,7 @@ final class ThemeHooks {
   public function preprocessHtml(array &$variables): void {
     $variables['scheme'] = $this->themeSettings->getSetting('scheme');
     // Get the theme base path for font preloading.
-    $variables['zwarte_piet_path'] = $this->requestStack->getCurrentRequest()->getBasePath() . '/' . $this->themeList->getPath('zwarte_piet');
+    $variables['mercury_path'] = $this->requestStack->getCurrentRequest()->getBasePath() . '/' . $this->themeList->getPath('zwarte_piet');
   }
 
   /**
@@ -145,19 +146,18 @@ final class ThemeHooks {
     if ($route_name === 'entity.canvas_page.canonical' || str_starts_with($this->routeMatch->getRouteObject()?->getPath() ?? '', '/canvas/')) {
       $variables['rendered_by_canvas'] = TRUE;
     }
-    elseif ($route_name === 'entity.node.canonical' && $this->moduleHandler->moduleExists('canvas')) {
-      $node = $this->routeMatch->getParameter('node');
-      assert($node instanceof NodeInterface);
+    elseif ($this->moduleHandler->moduleExists('canvas') && preg_match('/^entity\.([^.]+)\.canonical$/', (string) $route_name, $matches)) {
+      $entity = $this->routeMatch->getParameter($matches[1]);
 
-      $variables['rendered_by_canvas'] = (bool) $this->entityTypeManager->getStorage('content_template')
+      $variables['rendered_by_canvas'] = $entity instanceof FieldableEntityInterface && $this->entityTypeManager->getStorage('content_template')
         ->getQuery()
         ->accessCheck(FALSE)
         ->count()
-        ->condition('content_entity_type_id', 'node')
-        ->condition('content_entity_type_bundle', $node->getType())
+        ->condition('content_entity_type_id', $entity->getEntityTypeId())
+        ->condition('content_entity_type_bundle', $entity->bundle())
         ->condition('content_entity_type_view_mode', 'full')
         ->condition('status', TRUE)
-        ->execute();
+        ->execute() > 0;
     }
     else {
       $variables['rendered_by_canvas'] = FALSE;

@@ -6,9 +6,7 @@
         "drupal/experience_builder": "*"
     },
     "require": {
-        "drupal/cva": "^1"
-    },
-    "require-dev": {
+        "drupal/cva": "^1",
         "drupal/canvas": "^1"
     },
     "license": "GPL-2.0-or-later"

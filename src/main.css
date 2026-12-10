@@ -1,10 +1,8 @@
 @import "tailwindcss";
 
-/* Scan SDC components in contrib and custom modules. */
-@source "../../../../modules/contrib/*/components";
-@source "../../../../modules/custom/*/components";
-
-@source "../components/*/*.tailwind.css";
+@import "../components/hero-blog/hero-blog.tailwind.css";
+@import "../components/navbar/navbar.tailwind.css";
+@import "../components/anchor/anchor.tailwind.css";
 
 @theme inline {
   --color-background: var(--background);
@@ -23,10 +21,12 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-ring: var(--ring);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
+  --font-body: var(--font-body);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

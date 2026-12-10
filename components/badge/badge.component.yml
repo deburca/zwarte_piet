@@ -16,19 +16,16 @@ props:
     url:
       type: string
       title: Link
+      format: uri-reference
     style:
       type: string
       title: Style
       enum:
         - primary
         - secondary
-        - teal
-        - rust
       meta:enum:
         primary: Primary
         secondary: Secondary
-        teal: Teal
-        rust: Rust
       examples:
         - primary
     icon:

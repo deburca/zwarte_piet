@@ -1,12 +1,13 @@
 zwarte_piet.settings:
   type: theme_settings
-  label: "ZwartePiet settings"
+  label: "Mercury settings"
   mapping:
     scheme:
       type: string
       label: Color scheme
       constraints:
         Choice:
-          # @see zwarte_piet_form_system_theme_settings_alter()
-          - light
-          - dark
+          choices:
+            # @see \Drupal\zwarte_piet\Hook\ThemeHooks::themeSettingsFormAlter()
+            - light
+            - dark
