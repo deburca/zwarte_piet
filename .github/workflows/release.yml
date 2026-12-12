@@ -49,7 +49,17 @@ jobs:
           # HEAD, which may lag behind. Push the commit and tag first.
           git remote add gh "https://x-access-token:${GH_TOKEN}@github.com/deburca/zwarte_piet.git" 2>/dev/null || true
           git push gh "HEAD:refs/heads/main"
-          git push gh "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          # Skip the tag push if GitHub already has this tag on the same
+          # commit (e.g. after a manual push); fail if it points elsewhere.
+          remote_sha=$(git ls-remote gh "refs/tags/${GITHUB_REF_NAME}^{}" "refs/tags/${GITHUB_REF_NAME}" | awk 'END {print $1}')
+          if [ -z "$remote_sha" ]; then
+            git push gh "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          elif [ "$remote_sha" = "$GITHUB_SHA" ]; then
+            echo "Tag ${GITHUB_REF_NAME} already on GitHub at ${GITHUB_SHA}"
+          else
+            echo "::error::Tag ${GITHUB_REF_NAME} on GitHub points at ${remote_sha}, expected ${GITHUB_SHA}"
+            exit 1
+          fi
 
       - name: Create or update GitHub Release via API
         env:
