@@ -41,6 +41,16 @@ jobs:
           echo "$changelog" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
+      - name: Push code and tag to GitHub
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_GH }}
+        run: |
+          # The release API creates a missing tag at GitHub's default branch
+          # HEAD, which may lag behind. Push the commit and tag first.
+          git remote add gh "https://x-access-token:${GH_TOKEN}@github.com/deburca/zwarte_piet.git" 2>/dev/null || true
+          git push gh "HEAD:refs/heads/main"
+          git push gh "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+
       - name: Create or update GitHub Release via API
         env:
           GH_TOKEN: ${{ secrets.RELEASE_GH }}
@@ -63,6 +73,7 @@ jobs:
               -H "Accept: application/vnd.github+json" \
               -d "{
                 \"tag_name\": \"${GITHUB_REF_NAME}\",
+                \"target_commitish\": \"${GITHUB_SHA}\",
                 \"name\": \"Release ${{ steps.version.outputs.version }}\",
                 \"body\": \"$body\",
                 \"draft\": false,
@@ -77,6 +88,7 @@ jobs:
               -H "Accept: application/vnd.github+json" \
               -d "{
                 \"tag_name\": \"${GITHUB_REF_NAME}\",
+                \"target_commitish\": \"${GITHUB_SHA}\",
                 \"name\": \"Release ${{ steps.version.outputs.version }}\",
                 \"body\": \"$body\",
                 \"draft\": false,
