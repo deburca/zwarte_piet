@@ -11,3 +11,4 @@ zwarte_piet.settings:
             # @see \Drupal\zwarte_piet\Hook\ThemeHooks::themeSettingsFormAlter()
             - light
             - dark
+            - auto
